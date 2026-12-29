@@ -27,6 +27,7 @@ import './lib/i18n';
 import { buildMenuIndex, MENU_QUERY_KEY } from './lib/menu';
 import { categoryPath, productOriginalImages, productPath, SITE_URL } from './lib/seo';
 import { analyseBackdrop, BACKDROP_SAMPLE } from './lib/studio';
+import { fetchTrays, trayImage, TRAYS_QUERY_KEY, type Tray } from './lib/trays';
 import theme from './theme';
 
 export { analyseBackdrop, BACKDROP_SAMPLE, SITE_URL };
@@ -36,6 +37,9 @@ export const loadMenu = (): Promise<MenuData> => fetchMenu();
 
 /** The custom designs, exactly as the app loads them. */
 export const loadDesigns = (): Promise<DesignsData> => fetchDesigns();
+
+/** The occasion trays, exactly as the app loads them. */
+export const loadTrays = (): Promise<Tray[]> => fetchTrays();
 
 /** The hero photos whose looks the build reads ahead of time. */
 export function lookTargets(menu: MenuData): { id: number; src: string | null }[] {
@@ -53,7 +57,7 @@ const day = (iso: string | undefined | null) => (iso ? iso.slice(0, 10) : null);
 const newest = (dates: (string | null)[]) => dates.filter(Boolean).sort().pop() ?? null;
 
 /** Every public page worth a static copy and a sitemap entry. */
-export function pages(menu: MenuData, designs?: DesignsData | null): PageEntry[] {
+export function pages(menu: MenuData, designs?: DesignsData | null, trays?: Tray[] | null): PageEntry[] {
   const index = buildMenuIndex(menu);
   const productDay = new Map(index.products.map((p) => [p.id, day(p.updated_at ?? p.created_at)]));
   const all = newest([...productDay.values()]);
@@ -62,16 +66,10 @@ export function pages(menu: MenuData, designs?: DesignsData | null): PageEntry[]
     {
       path: '/',
       lastmod: all,
-      images: [
-        '/brand/og-image.jpg',
-        '/brand/occasions/01-wedding-1200.webp',
-        '/brand/occasions/02-birthday-1200.webp',
-        '/brand/occasions/03-gifts-1200.webp',
-        '/brand/occasions/04-seasons-winter-1200.webp',
-        '/brand/occasions/05-corporate-1200.webp',
-      ],
+      images: ['/brand/og-image.jpg'],
     },
     { path: '/menu', lastmod: all, images: [] },
+    { path: '/trays', lastmod: null, images: (trays ?? []).map((tray) => trayImage(tray.image_path, 1600)) },
     { path: '/designs', lastmod: null, images: (designs?.designs ?? []).map((d) => designImage(d, 1600)) },
   ];
   index.categories.forEach((category) => {
@@ -108,6 +106,7 @@ export function render(url: string): { html: string; styles: string } {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   if (boot) queryClient.setQueryData(MENU_QUERY_KEY, boot.menu);
   if (boot?.designs) queryClient.setQueryData(DESIGNS_QUERY_KEY, boot.designs);
+  if (boot?.trays) queryClient.setQueryData(TRAYS_QUERY_KEY, boot.trays);
 
   const cache = createCache({ key: 'css' });
   const { extractCriticalToChunks, constructStyleTagsFromChunks } = createEmotionServer(cache);
@@ -127,6 +126,9 @@ export function render(url: string): { html: string; styles: string } {
       </CacheProvider>
     </HelmetProvider>,
   );
+
+  // Data the build couldn't fetch leaves a 30-minute cache timer behind, which would keep the build from exiting.
+  queryClient.clear();
 
   return { html, styles: constructStyleTagsFromChunks(extractCriticalToChunks(html)) };
 }

@@ -10,6 +10,7 @@ import type { ModalState } from './lib/routing';
 import HomePage from './pages/HomePage';
 import MenuPage from './pages/MenuPage';
 import DesignsPage from './pages/DesignsPage';
+import TraysPage from './pages/TraysPage';
 import ProductPage from './pages/ProductPage';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -22,6 +23,7 @@ const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'));
 const AdminProductFormPage = lazy(() => import('./pages/admin/AdminProductFormPage'));
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'));
 const AdminVisitsPage = lazy(() => import('./pages/admin/AdminVisitsPage'));
+const AdminTraysPage = lazy(() => import('./pages/admin/AdminTraysPage'));
 const AdminIpadPage = lazy(() => import('./pages/admin/AdminIpadPage'));
 
 function Lazy({ children }: { children: ReactNode }) {
@@ -51,6 +53,7 @@ export function AppRoutes() {
           <Route path="/" element={<HomePage />} />
           <Route path="/menu" element={<MenuPage />} />
           <Route path="/designs" element={<DesignsPage />} />
+          <Route path="/trays" element={<TraysPage />} />
           <Route path="/menu/:categorySlug" element={<MenuPage />} />
           <Route path="/product/:id" element={<ProductPage />} />
           <Route path="*" element={<NotFoundPage />} />
@@ -74,6 +77,7 @@ export function AppRoutes() {
           <Route path="/admin/products/:id" element={<Lazy><AdminProductFormPage /></Lazy>} />
           <Route path="/admin/categories" element={<Lazy><AdminCategoriesPage /></Lazy>} />
           <Route path="/admin/visits" element={<Lazy><AdminVisitsPage /></Lazy>} />
+          <Route path="/admin/trays" element={<Lazy><AdminTraysPage /></Lazy>} />
           <Route path="/admin/ipad" element={<Lazy><AdminIpadPage /></Lazy>} />
         </Route>
       </Routes>

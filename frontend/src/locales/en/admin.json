@@ -339,5 +339,25 @@
     "deleteBody": "“{{name}}” will be permanently deleted. If you completed it, use its checkbox instead.",
     "loadError": "Could not refresh tasks. Check your connection and try again.",
     "retry": "Try again"
+  },
+  "trays": {
+    "nav": "Trays",
+    "title": "Occasion trays",
+    "subtitle": "The photos on the trays page. The first 3 also show on the home page on computers, and the first 5 on phones.",
+    "open": "Open the page",
+    "add": "Add photos",
+    "uploading": "Uploading {{done}} of {{total}}…",
+    "uploaded": "Uploaded {{count}} photos.",
+    "partial": "Uploaded {{done}} of {{total}}. These failed: {{names}}",
+    "count": "{{count}} photos · {{hidden}} hidden",
+    "hint": "Photograph the whole tray on a white background; the empty space around it is trimmed for you. Drag photos to reorder them.",
+    "empty": "No photos yet. Upload tray photos and they show on the website straight away.",
+    "hidden": "Hidden",
+    "show": "Show on the website",
+    "hide": "Hide from the website",
+    "reorder": "Drag to reorder",
+    "deleteBody": "This photo will be permanently removed from the trays page. To take it down for a while, hide it instead.",
+    "loadError": "Couldn't load the trays.",
+    "retry": "Try again"
   }
 }

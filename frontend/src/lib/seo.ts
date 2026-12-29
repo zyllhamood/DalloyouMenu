@@ -5,6 +5,7 @@ import { productImageSource } from './images';
 import { categoryName, displayName, productDescription, type MenuIndex } from './menu';
 import { effectivePrice } from './price';
 import { SITE_URL } from './site';
+import { trayImage, type Tray } from './trays';
 
 /*
  * Everything search engines and link previews read about the storefront:
@@ -126,6 +127,44 @@ export function designsJsonLd(designs: Design[], t: Translate) {
               contentUrl: designImage(design, 1600),
               thumbnailUrl: designImage(design, 640),
               name: t('designs.imageAlt', { n: i + 1 }),
+              creator: { '@id': BUSINESS_ID },
+              creditText: BRAND_NAMES.primary,
+              copyrightNotice: BRAND_NAMES.primary,
+            })),
+          },
+        }
+      : {}),
+  };
+}
+
+/** The occasion trays: a photo gallery, and the made-to-order service behind it. */
+export function traysJsonLd(trays: Tray[], t: Translate) {
+  return {
+    '@type': 'CollectionPage',
+    '@id': `${SITE_URL}/trays#page`,
+    name: t('seo.traysTitle'),
+    description: t('seo.traysDesc'),
+    url: absoluteUrl('/trays'),
+    inLanguage: 'ar',
+    isPartOf: { '@id': WEBSITE_ID },
+    about: {
+      '@type': 'Service',
+      name: t('seo.traysService'),
+      serviceType: 'Catering trays',
+      provider: { '@id': BUSINESS_ID },
+      areaServed: BRANCHES.map((b) => ({ '@type': 'City', name: t(`branches.${b.key}.city`) })),
+      availableChannel: { '@type': 'ServiceChannel', serviceUrl: WHATSAPP_ORDER_URL },
+    },
+    ...(trays.length
+      ? {
+          mainEntity: {
+            '@type': 'ImageGallery',
+            numberOfItems: trays.length,
+            associatedMedia: trays.map((tray, i) => ({
+              '@type': 'ImageObject',
+              contentUrl: trayImage(tray.image_path, 1600),
+              thumbnailUrl: trayImage(tray.image_path, 640),
+              name: t('trays.imageAlt', { n: i + 1 }),
               creator: { '@id': BUSINESS_ID },
               creditText: BRAND_NAMES.primary,
               copyrightNotice: BRAND_NAMES.primary,

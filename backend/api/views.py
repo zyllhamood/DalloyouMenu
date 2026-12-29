@@ -17,7 +17,7 @@ from datetime import timedelta
 
 from .images import render_thumbnail, snap_width
 from .ipad import items_prefetch, public_menu
-from .models import Category, IpadCategory, IpadGalleryImage, IpadItem, IpadSettings, Product, Visit
+from .models import Category, IpadCategory, IpadGalleryImage, IpadItem, IpadSettings, Product, Tray, Visit
 from .serializers import (
     CategorySerializer,
     IpadCategorySerializer,
@@ -30,6 +30,7 @@ from .serializers import (
     ProductListSerializer,
     ProductDetailSerializer,
     ProductWriteSerializer,
+    TraySerializer,
     VisitCreateSerializer,
     VisitListSerializer,
 )
@@ -120,11 +121,12 @@ class MenuView(APIView):
 
 
 def is_known_image(path):
-    """True when ``path`` is the storage name of a product or iPad menu image."""
+    """True when ``path`` is the storage name of a product, iPad menu or tray image."""
     return (
         Product.objects.filter(Q(display_image=path) | Q(styled_image=path)).exists()
         or IpadItem.objects.filter(Q(image=path) | Q(detail_image=path)).exists()
         or IpadGalleryImage.objects.filter(image=path).exists()
+        or Tray.objects.filter(image=path).exists()
     )
 
 
@@ -383,6 +385,30 @@ class AdminIpadGalleryViewSet(
     permission_classes = [IsAdminUser]
     parser_classes = [MultiPartParser, FormParser]
     pagination_class = None
+
+
+# ─── Trays ──────────────────────────────────────────────────────────────────
+
+class TrayListView(APIView):
+    """The website's tray photos, in the admin's order."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        trays = Tray.objects.filter(is_visible=True)
+        return Response({'trays': [{'id': tray.id, 'image_path': tray.image.name} for tray in trays]})
+
+
+class AdminTrayViewSet(viewsets.ModelViewSet):
+    queryset = Tray.objects.all()
+    serializer_class = TraySerializer
+    permission_classes = [IsAdminUser]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+    pagination_class = None
+
+    @action(detail=False, methods=['post'])
+    def reorder(self, request):
+        return apply_order(Tray, request)
 
 
 # Auth Views

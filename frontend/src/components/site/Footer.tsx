@@ -121,6 +121,9 @@ export function Footer() {
             <Link as={RouterLink} to="/menu" {...linkStyle}>
               {t('home.viewAll')}
             </Link>
+            <Link as={RouterLink} to="/trays" {...linkStyle}>
+              {t('nav.trays')}
+            </Link>
             <Link as={RouterLink} to="/designs" {...linkStyle}>
               {t('nav.designs')}
             </Link>

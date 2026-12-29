@@ -21,6 +21,7 @@ import {
   ChevronRight,
   ExternalLink,
   Eye,
+  HandPlatter,
   LayoutDashboard,
   ListChecks,
   LogOut,
@@ -50,6 +51,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/admin/tasks', labelKey: 'tasks.title', icon: <ListChecks size={16} /> },
   { to: '/admin/products', labelKey: 'products', icon: <Package size={16} /> },
   { to: '/admin/categories', labelKey: 'categories', icon: <Tag size={16} /> },
+  { to: '/admin/trays', labelKey: 'trays.nav', icon: <HandPlatter size={16} /> },
   { to: '/admin/ipad', labelKey: 'ipad.nav', icon: <Tablet size={16} /> },
   { to: '/admin/visits', labelKey: 'visits.title', icon: <Eye size={16} /> },
 ];
@@ -82,6 +84,9 @@ function getCrumbs(path: string, t: TFn): Crumb[] {
   }
   if (path.startsWith('/admin/visits')) {
     return [{ label: t('visits.title') }];
+  }
+  if (path.startsWith('/admin/trays')) {
+    return [{ label: t('trays.title') }];
   }
   if (path.startsWith('/admin/ipad')) {
     return [{ label: t('ipad.title') }];

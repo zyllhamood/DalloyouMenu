@@ -8,8 +8,10 @@ from .models import (
     IpadItem,
     IpadSettings,
     Product,
+    Tray,
     Visit,
 )
+from .trays import prepare_tray_photo
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -293,3 +295,36 @@ class IpadProductChoiceSerializer(serializers.ModelSerializer):
 
     def get_display_image_path(self, obj):
         return storage_name(obj.display_image) or storage_name(obj.styled_image)
+
+
+# ─── Trays ──────────────────────────────────────────────────────────────────
+
+
+class TraySerializer(serializers.ModelSerializer):
+    image_path = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Tray
+        fields = ('id', 'image', 'image_path', 'order', 'is_visible')
+        extra_kwargs = {
+            'image': {
+                'write_only': True,
+                'error_messages': {'invalid_image': 'الملف مو صورة صالحة. استخدم JPG أو PNG أو WebP.'},
+            },
+            'order': {'read_only': True},
+        }
+
+    def get_image_path(self, obj):
+        return storage_name(obj.image)
+
+    def create(self, validated_data):
+        validated_data['image'] = prepare_tray_photo(validated_data['image'])
+        validated_data['order'] = next_order(Tray.objects.all())
+        # A form upload without the field reads as False; new photos always show.
+        validated_data['is_visible'] = True
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        if 'image' in validated_data:
+            validated_data['image'] = prepare_tray_photo(validated_data['image'])
+        return super().update(instance, validated_data)

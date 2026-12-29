@@ -1,7 +1,7 @@
 import { useSyncExternalStore, type MouseEvent } from 'react';
 import { Box, Button, HStack, useMediaQuery } from '@chakra-ui/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Cake, House, MapPin, type LucideIcon } from 'lucide-react';
+import { BookOpen, Cake, HandPlatter, MapPin, type LucideIcon } from 'lucide-react';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -48,8 +48,8 @@ export function MobileDock() {
 
   const onBranchesHash = pathname === '/' && hash === BRANCHES_TO.slice(1);
   const entries: DockEntry[] = [
-    { key: 'nav.home', to: '/', icon: House, active: pathname === '/' && !onBranchesHash },
     { key: 'nav.menu', to: '/menu', icon: BookOpen, active: pathname.startsWith('/menu') },
+    { key: 'nav.trays', to: '/trays', icon: HandPlatter, active: pathname.startsWith('/trays') },
     { key: 'nav.designs', short: 'nav.designsShort', to: '/designs', icon: Cake, active: pathname.startsWith('/designs') },
     { key: 'nav.branches', to: BRANCHES_TO, icon: MapPin, active: onBranchesHash, onClick: onBranches },
   ];

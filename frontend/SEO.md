@@ -13,6 +13,7 @@ The storefront is a single-page app (Vite and React). `npm run build` adds a pre
    - `dist/index.html`, the home page;
    - `dist/menu/…`, the menu and each category (`/menu/cakes`, …);
    - `dist/designs/…`, the custom designs page;
+   - `dist/trays/…`, the occasion trays page;
    - `dist/product/<id>/…`, every product;
    - `dist/sitemap.xml`, with every page and its images;
    - `dist/robots.txt`, which allows everything except `/admin` and points to the sitemap.
@@ -32,6 +33,7 @@ To build without prerendering, run `npm run build:spa`.
 | Category | The category name and product count | `ItemList`, `BreadcrumbList` |
 | Product | Name, category and price | `Product` with an `Offer` (price in SAR, availability), `BreadcrumbList` |
 | Custom designs | Keywords: custom cakes for birthdays, graduations, weddings | `CollectionPage` with an `ImageGallery` of every design and the made-to-order `Service`, `BreadcrumbList` |
+| Occasion trays | Keywords: hospitality trays for weddings, gatherings, companies | `CollectionPage` with an `ImageGallery` of every tray and the made-to-order `Service`, `BreadcrumbList` |
 | Missing product or page | Not found | Marked `noindex` |
 
 Every page also carries:
@@ -75,3 +77,11 @@ The designs are the in-store tablets' «تصميمات خاصة» gallery, so th
 - **Where they appear:** the `/designs` page, the home page (chapter 03), a band at the end of the menu page, the navbar, the phone dock and the footer.
 - **Hidden in the iPad admin:** the home section and the menu band disappear, and the page shows an invitation to send an idea.
 - **Ordering:** the designs are shown as images only (no click or hover). Orders come in through the "أرسل فكرتك" WhatsApp buttons.
+
+## Occasion trays (`/trays`)
+
+Photos only, with no prices: a tray's price depends on its contents and size, so orders are agreed on WhatsApp. The photos, their order, and which are hidden are managed from `/admin/trays`; the site reads them from the public `/api/trays/` endpoint. On upload the API trims the white space around the tray and squares the photo (`backend/api/trays.py`).
+
+- **Where they appear:** the `/trays` page, the home page (chapter 02), a band at the end of the menu page, the navbar, the phone dock and the footer.
+- **No visible photos:** the home section and the menu band disappear, and the page shows an invitation to order on WhatsApp.
+- **Ordering:** opening a tray puts its id in the address (`/trays?n=12`), and the "أبغى مثلها" WhatsApp message carries that link.

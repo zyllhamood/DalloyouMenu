@@ -6,6 +6,7 @@
  *   dist/index.html                     the home page (also the SPA fallback)
  *   dist/menu/index.html  + menu.html   the menu
  *   dist/menu/<slug>/…                  each category
+ *   dist/designs/…, dist/trays/…        the custom designs and the occasion trays
  *   dist/product/<id>/…                 each product
  *
  * Each file carries the page's own <title>, description, canonical URL,
@@ -56,6 +57,15 @@ try {
   log(`designs unavailable (${error?.message ?? error}) — /designs will load them in the browser.`);
 }
 
+// The trays likewise.
+let trays = null;
+try {
+  trays = await server.loadTrays();
+  log(`trays: ${trays.length}`);
+} catch (error) {
+  log(`trays unavailable (${error?.message ?? error}) — /trays will load them in the browser.`);
+}
+
 /** The hero's photo looks, read from the same thumbnails the browser would read. */
 async function readLooks() {
   const looks = {};
@@ -85,7 +95,7 @@ async function readLooks() {
 }
 
 const looks = await readLooks();
-const boot = { menu, menuAt: Date.now(), looks, designs };
+const boot = { menu, menuAt: Date.now(), looks, designs, trays };
 server.prime(boot);
 log(`hero looks: ${Object.values(looks).map((l) => l.kind).join(', ') || 'none'}`);
 
@@ -155,7 +165,7 @@ async function write(path, content) {
   await writeFile(join(dist, `${clean}.html`), content);
 }
 
-const entries = server.pages(menu, designs);
+const entries = server.pages(menu, designs, trays);
 let written = 0;
 for (const entry of entries) {
   try {

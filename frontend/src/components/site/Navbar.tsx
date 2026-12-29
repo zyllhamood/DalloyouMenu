@@ -48,6 +48,7 @@ export function Navbar() {
   const entries: NavEntry[] = [
     { key: 'nav.home', to: '/', active: pathname === '/' && !onBranchesHash },
     { key: 'nav.menu', to: '/menu', active: pathname.startsWith('/menu') || pathname.startsWith('/product') },
+    { key: 'nav.trays', to: '/trays', active: pathname.startsWith('/trays') },
     { key: 'nav.designs', to: '/designs', active: pathname.startsWith('/designs') },
     { key: 'nav.branches', to: BRANCHES_TO, active: onBranchesHash, onClick: onBranches },
   ];
@@ -80,7 +81,7 @@ export function Navbar() {
           <HStack
             as="nav"
             aria-label={t('nav.primary')}
-            spacing={{ md: 8, lg: 11 }}
+            spacing={{ md: 5, lg: 10 }}
             display={{ base: 'none', md: 'flex' }}
             position="absolute"
             left="50%"
@@ -94,6 +95,7 @@ export function Navbar() {
                 onClick={entry.onClick}
                 aria-current={entry.active ? 'page' : undefined}
                 position="relative"
+                whiteSpace="nowrap"
                 py={2}
                 fontSize="15.5px"
                 fontWeight={entry.active ? 600 : 400}

@@ -20,6 +20,8 @@ from .views import (
     AdminIpadCategoryViewSet,
     AdminIpadItemViewSet,
     AdminIpadGalleryViewSet,
+    TrayListView,
+    AdminTrayViewSet,
 )
 
 router = DefaultRouter()
@@ -29,6 +31,7 @@ router.register(r'admin/products', AdminProductViewSet, basename='admin-product'
 router.register(r'admin/ipad/categories', AdminIpadCategoryViewSet, basename='admin-ipad-category')
 router.register(r'admin/ipad/items', AdminIpadItemViewSet, basename='admin-ipad-item')
 router.register(r'admin/ipad/gallery', AdminIpadGalleryViewSet, basename='admin-ipad-gallery')
+router.register(r'admin/trays', AdminTrayViewSet, basename='admin-tray')
 
 urlpatterns = [
     path('auth/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
@@ -43,6 +46,8 @@ urlpatterns = [
     path('img/<path:path>', product_image, name='product-image'),
     path('visits/', VisitCreateView.as_view(), name='visit-create'),
     path('admin/visits/', AdminVisitStatsView.as_view(), name='admin-visit-stats'),
+
+    path('trays/', TrayListView.as_view(), name='tray-list'),
 
     path('ipad/menu/', IpadMenuView.as_view(), name='ipad-menu'),
     path('admin/ipad/', AdminIpadOverviewView.as_view(), name='admin-ipad'),

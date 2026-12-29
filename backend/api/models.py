@@ -186,3 +186,17 @@ class IpadSettings(models.Model):
     def load(cls):
         settings, _ = cls.objects.get_or_create(pk=1)
         return settings
+
+
+class Tray(models.Model):
+    """A photo in the website's «صواني المناسبات» gallery (/trays)."""
+    image = models.ImageField(upload_to='trays/')
+    order = models.PositiveIntegerField(default=0)
+    is_visible = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f'Tray {self.pk}'

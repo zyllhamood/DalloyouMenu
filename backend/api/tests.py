@@ -14,7 +14,7 @@ from PIL import Image
 from rest_framework.test import APIClient
 
 from .images import snap_width
-from .models import Category, IpadCategory, IpadGalleryImage, IpadItem, IpadSettings, Product
+from .models import Category, IpadCategory, IpadGalleryImage, IpadItem, IpadSettings, Product, Tray
 from .serializers import ProductWriteSerializer
 
 TEMP_MEDIA = tempfile.mkdtemp(prefix='dalloyou-test-media-')
@@ -342,6 +342,83 @@ class IpadMenuTests(TestCase):
             response = self.client.get(reverse('product-image', args=[name]), {'w': '320'})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response['Content-Type'], 'image/webp')
+
+
+@LOCAL_STORAGE
+class TrayTests(TestCase):
+    """The tray gallery: photos cleaned up on upload, ordered and hidden by the admin."""
+
+    def setUp(self):
+        staff = get_user_model().objects.create_user('tray-admin', password='x', is_staff=True)
+        self.admin = APIClient()
+        self.admin.force_authenticate(staff)
+
+    def upload(self, background=(255, 255, 255), box=(100, 700, 500, 900), size=(1000, 1400)):
+        photo = Image.new('RGB', size, background)
+        photo.paste((90, 50, 30), box)
+        buffer = io.BytesIO()
+        photo.save(buffer, format='PNG')
+        return self.admin.post(
+            reverse('admin-tray-list'),
+            {'image': SimpleUploadedFile('tray.png', buffer.getvalue(), content_type='image/png')},
+            format='multipart',
+        )
+
+    def stored(self, response):
+        self.assertEqual(response.status_code, 201, response.content)
+        with Tray.objects.get(pk=response.json()['id']).image.open('rb') as source:
+            image = Image.open(source)
+            image.load()
+        return image.convert('RGB')
+
+    def test_upload_centres_the_tray_in_a_square(self):
+        image = self.stored(self.upload())
+        self.assertEqual(image.width, image.height)
+        self.assertAlmostEqual(image.width, 428, delta=8)  # the 400px tray plus its margins
+        self.assertLess(image.getpixel((image.width // 2, image.height // 2))[0], 120)
+        self.assertGreaterEqual(min(image.getpixel((2, 2))), 253)
+
+    def test_off_white_background_becomes_white(self):
+        image = self.stored(self.upload(background=(244, 243, 240)))
+        self.assertAlmostEqual(image.width, 428, delta=8)
+        self.assertGreaterEqual(min(image.getpixel((2, 2))), 253)
+        # Inside the original photo too, not only in the added margin.
+        self.assertGreaterEqual(min(image.getpixel((image.width // 2, 10))), 250)
+
+    def test_other_backgrounds_are_kept_whole(self):
+        image = self.stored(self.upload(background=(60, 90, 60)))
+        self.assertEqual(image.size, (1400, 1400))
+
+    def test_blank_white_photo_does_not_fail(self):
+        self.assertEqual(self.upload(box=(0, 0, 0, 0)).status_code, 201)
+
+    def test_broken_file_is_refused_in_arabic(self):
+        broken = SimpleUploadedFile('broken.jpg', b'not an image', content_type='image/jpeg')
+        response = self.admin.post(reverse('admin-tray-list'), {'image': broken}, format='multipart')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('صورة صالحة', response.json()['image'][0])
+
+    def test_public_list_follows_order_and_visibility(self):
+        ids = [self.upload().json()['id'] for _ in range(3)]
+        self.assertEqual(Tray.objects.get(pk=ids[2]).order, 2)
+        response = self.admin.post(
+            reverse('admin-tray-reorder'), {'ids': [ids[2], ids[0], ids[1]]}, format='json'
+        )
+        self.assertEqual(response.status_code, 204)
+        response = self.admin.patch(
+            reverse('admin-tray-detail', args=[ids[0]]), {'is_visible': False}, format='json'
+        )
+        self.assertEqual(response.status_code, 200)
+
+        trays = self.client.get(reverse('tray-list')).json()['trays']
+        self.assertEqual(len({tray['image_path'] for tray in trays}), 2)
+        self.assertEqual([tray['id'] for tray in trays], [ids[2], ids[1]])
+        response = self.client.get(reverse('product-image', args=[trays[0]['image_path']]), {'w': '320'})
+        self.assertEqual(response.status_code, 200)
+
+    def test_admin_endpoints_need_staff(self):
+        self.assertIn(self.client.get(reverse('admin-tray-list')).status_code, (401, 403))
+        self.assertIn(self.client.post(reverse('admin-tray-list')).status_code, (401, 403))
 
 
 @LOCAL_STORAGE

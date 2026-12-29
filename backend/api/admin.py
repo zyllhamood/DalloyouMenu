@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, IpadCategory, IpadGalleryImage, IpadItem, IpadSettings, Product, Visit
+from .models import Category, IpadCategory, IpadGalleryImage, IpadItem, IpadSettings, Product, Tray, Visit
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -48,3 +48,9 @@ class IpadGalleryImageAdmin(admin.ModelAdmin):
 @admin.register(IpadSettings)
 class IpadSettingsAdmin(admin.ModelAdmin):
     list_display = ('location', 'idle_seconds', 'currency', 'gallery_visible')
+
+
+@admin.register(Tray)
+class TrayAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'image', 'order', 'is_visible')
+    list_filter = ('is_visible',)

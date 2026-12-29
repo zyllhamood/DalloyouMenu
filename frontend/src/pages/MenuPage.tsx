@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import Monogram from '../components/brand/Monogram';
 import DesignsBand from '../components/designs/DesignsBand';
+import TraysBand from '../components/trays/TraysBand';
 import Seo from '../components/Seo';
 import { SearchField, SizeChips, ViewToggle, type MenuView } from '../components/menu/MenuControls';
 import { ArchOutline } from '../components/brand/Arch';
@@ -422,6 +423,7 @@ export default function MenuPage() {
             {sections.map((section, i) => (
               <MenuSection key={section.category.id} section={section} view={view} first={i === 0} />
             ))}
+            {!filtering && <TraysBand />}
             {!filtering && <DesignsBand />}
           </>
         )}

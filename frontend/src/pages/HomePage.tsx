@@ -8,8 +8,8 @@ import HomeCollections from '../components/home/HomeCollections';
 import HomeDesigns from '../components/home/HomeDesigns';
 import HomeGallery from '../components/home/HomeGallery';
 import HomeHero from '../components/home/HomeHero';
-import HomeOccasions from '../components/home/HomeOccasions';
 import HomeStory from '../components/home/HomeStory';
+import HomeTrays from '../components/home/HomeTrays';
 import HomeVisit from '../components/home/HomeVisit';
 import { useMenu } from '../lib/menu';
 import { navHeight, scrollToElement } from '../lib/motion';
@@ -21,7 +21,7 @@ import { BRANCHES_ID } from '../lib/useBranchesLink';
  *
  *   1. Studio       colour  the featured pieces, each in its own studio carried across the screen
  *   2. Collections  ivory   the categories as vitrine niches that open on hover
- *   3. Occasions    tint    a stack of occasion cards, each a line to WhatsApp
+ *   3. Trays        tint    trays for occasions, each opening on /trays
  *   4. Designs      ivory   custom designs made to order (the iPad gallery), each orderable on WhatsApp
  *   5. Story        noir    the statement lit as it's read; the scroll redraws the monogram
  *   6. Gallery      ivory   photo ribbons that answer the scroll
@@ -50,7 +50,7 @@ export default function HomePage() {
 
       <HomeHero />
       <HomeCollections />
-      <HomeOccasions />
+      <HomeTrays />
       <HomeDesigns />
       <HomeStory />
       <HomeGallery />

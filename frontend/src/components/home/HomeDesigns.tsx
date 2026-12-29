@@ -16,7 +16,7 @@ const SHOWN = 8;
 const TILE_SIZES = '(min-width: 62em) 300px, (min-width: 48em) 24vw, 62vw';
 
 /**
- * 3 · Custom designs — right after the occasions, as their natural next
+ * 3 · Custom designs — right after the trays, as their natural next
  * step: cakes the house has designed to order, standing free on the ivory
  * (they're photographed on it); the rest are on /designs. Hidden when the
  * iPad admin hides the gallery or it is empty.

@@ -5,6 +5,7 @@ import type { MenuData } from './api';
 import { DESIGNS_QUERY_KEY, type DesignsData } from './designs';
 import { MENU_QUERY_KEY } from './menu';
 import type { BackdropLook } from './studio';
+import { TRAYS_QUERY_KEY, type Tray } from './trays';
 
 /**
  * What a prerendered page carries for the app that takes over from it: the
@@ -19,6 +20,8 @@ export interface BootData {
   looks: Record<string, BackdropLook>;
   /** The custom designs (the iPad gallery), when the build could fetch them. */
   designs?: DesignsData | null;
+  /** The occasion trays, when the build could fetch them. */
+  trays?: Tray[] | null;
 }
 
 declare global {
@@ -31,5 +34,6 @@ export function seedFromBoot(queryClient: QueryClient, boot: BootData | undefine
   if (!boot) return;
   queryClient.setQueryData(MENU_QUERY_KEY, boot.menu, { updatedAt: boot.menuAt });
   if (boot.designs) queryClient.setQueryData(DESIGNS_QUERY_KEY, boot.designs, { updatedAt: boot.menuAt });
+  if (boot.trays) queryClient.setQueryData(TRAYS_QUERY_KEY, boot.trays, { updatedAt: boot.menuAt });
   primeLooks(boot.looks);
 }
